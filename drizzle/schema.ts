@@ -1,8 +1,10 @@
 import { sql } from "drizzle-orm";
+import { decimal } from "drizzle-orm/mssql-core";
 import {
   check,
   index,
   integer,
+  numeric,
   pgEnum,
   pgTable,
   text,
@@ -18,6 +20,32 @@ export const timestamps = {
     .defaultNow(),
   createdAt: timestamp().defaultNow().notNull(),
 };
+
+export const teacherSubjects = pgEnum("subject", [
+  "English",
+  "Spanish",
+  "French",
+  "German",
+  "Arabic",
+  "Math",
+  "Chemistry",
+  "Physics",
+  "Acting",
+  "Singing",
+  "Economics",
+  "Finance",
+  "Marketing",
+  "Design",
+  "Programming Languages",
+  "Software Development",
+  "Data Science",
+  "History",
+  "Literature",
+  "Law",
+  "Philosophy",
+  "Cooking & Baking",
+  "Sports & Fitness",
+]);
 
 export const userRoles = pgEnum("role", ["Student", "Teacher"]);
 
@@ -72,4 +100,23 @@ export const followsTable = pgTable(
       sql`${table.followerId} <> ${table.followingId}`,
     ),
   ],
+);
+
+export const teacherTable = pgTable(
+  "teacher",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid()
+      .notNull()
+      .unique()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    subject: teacherSubjects().notNull(),
+    price30: numeric().notNull(),
+    price60: numeric().notNull(),
+    resume: text(),
+    video: text(),
+    workExp: varchar({ length: 500 }),
+    ...timestamps,
+  },
+  (table) => [index("subject_idx").on(table.subject)],
 );

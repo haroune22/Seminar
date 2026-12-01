@@ -38,26 +38,36 @@ export const register = async (
     .from(usersTable)
     .where(eq(usersTable.email, email));
 
-  if (existingUser) throw new Error("user already exists");
+  if (existingUser) {
+    return {
+      errors: { email: ["An account with this email already exists."] },
+    };
+  }
 
   const hashedPassword = await hash(password, 10);
 
   try {
     await db.insert(usersTable).values({
       email,
-      username: username,
+      username,
       role,
       password: hashedPassword,
     });
   } catch (error) {
-    if (error instanceof AuthError) {
-      console.log(error);
-      redirect(`/`);
-    }
+    console.error("Registration insert failed:", error);
+    return { message: "Something went wrong. Please try again." };
   }
 
-  console.log(`User created successfully`);
-  redirect("/login");
+  try {
+    await signIn("credentials", { email, password, redirect: false });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      redirect("/login");
+    }
+    throw error;
+  }
+
+  redirect(role === "Teacher" ? "/complete-profile" : "/");
 };
 
 export const login = async (formData: FormData) => {

@@ -6,6 +6,7 @@ export const relations = defineRelations(schema, (r) => ({
     posts: r.many.postsTable(),
     following: r.many.followsTable({ alias: "followedSide" }),
     followers: r.many.followsTable({ alias: "followerSide" }),
+    teacherProfile: r.one.teacherTable(),
   },
   postsTable: {
     author: r.one.usersTable({
@@ -23,6 +24,12 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.followsTable.followingId,
       to: r.usersTable.id,
       alias: "followedSide",
+    }),
+  },
+  teacherTable: {
+    user: r.one.usersTable({
+      from: r.teacherTable.updatedAt,
+      to: r.usersTable.id,
     }),
   },
 }));
