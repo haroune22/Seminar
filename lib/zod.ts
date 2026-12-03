@@ -1,3 +1,4 @@
+import { teacherSubjects } from "@/drizzle/schema";
 import * as z from "zod";
 
 export const signInSchema = z.object({
@@ -22,5 +23,15 @@ export const signUpSchema = z.object({
   role: z.enum(["Student", "Teacher"]),
 });
 
+export const CompleteProfileSchema = z.object({
+  subject: z.enum(teacherSubjects.enumValues, "Choose one subject"),
+  price30: z.coerce.number().min(0, "Price can not be lower then 0"),
+  price60: z.coerce.number().min(0, "Price can not be lower then 0"),
+  resume: z.string().optional(),
+  video: z.string().optional(),
+  workExp: z.string().optional(),
+});
+
 export type SignInData = z.infer<typeof signInSchema>;
 export type SignUpData = z.infer<typeof signUpSchema>;
+export type completeProfileSchemaData = z.infer<typeof CompleteProfileSchema>;

@@ -2,8 +2,8 @@
 
 import { auth, signIn } from "@/auth";
 import { db } from "@/drizzle/db";
-import { usersTable } from "@/drizzle/schema";
-import { signUpSchema } from "@/lib/zod";
+import { teacherTable, usersTable } from "@/drizzle/schema";
+import { signUpSchema, CompleteProfileSchema } from "@/lib/zod";
 import { hash } from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { AuthError } from "next-auth";
@@ -11,6 +11,17 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import z from "zod";
 
+export type CompleteProfileState = {
+  errors?: {
+    subject?: string[];
+    price30?: string[];
+    price60?: string[];
+    resume?: string[];
+    video?: string[];
+    workExp?: string[];
+  };
+  message?: string;
+};
 export type RegisterState = {
   errors?: {
     username?: string[];
@@ -20,6 +31,7 @@ export type RegisterState = {
   };
   message?: string;
 };
+
 export const register = async (
   _prevState: RegisterState,
   formData: FormData,
@@ -93,6 +105,45 @@ export const getUsers = async () => {
   console.log("getting all users from database", users);
 
   return users;
+};
+
+export const completeProfile = async (
+  userId: string,
+  _prevState: CompleteProfileState,
+  formData: FormData,
+): Promise<CompleteProfileState> => {
+  const parsed = CompleteProfileSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return { errors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const { subject, price30, price60, resume, video, workExp } = parsed.data;
+
+  const existingProfile = await db.query.teacherTable.findFirst({
+    where: { userId },
+  });
+
+  if (existingProfile) {
+    return { message: "You've already completed your profile." };
+  }
+
+  try {
+    await db.insert(teacherTable).values({
+      userId,
+      subject,
+      price30: String(price30),
+      price60: String(price60),
+      resume,
+      video,
+      workExp,
+    });
+  } catch (error) {
+    console.error("Completing profile failed:", error);
+    return { message: "Something went wrong. Please try again." };
+  }
+
+  redirect(`/profile/${userId}`);
 };
 
 export const getCurrentUser = cache(async () => {
