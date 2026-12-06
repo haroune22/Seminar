@@ -27,8 +27,8 @@ export const CompleteProfileSchema = z.object({
   subject: z.enum(teacherSubjects.enumValues, "Choose one subject"),
   price30: z.coerce.number().min(0, "Price can not be lower then 0"),
   price60: z.coerce.number().min(0, "Price can not be lower then 0"),
-  resume: z.string().optional(),
-  video: z.string().optional(),
+  resume: z.url(),
+  video: z.url(),
   workExp: z.string().optional(),
 });
 

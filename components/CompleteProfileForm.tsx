@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,8 +16,7 @@ import {
 } from "@/components/ui/select";
 import { subjects } from "@/lib/data";
 import { completeProfile, CompleteProfileState } from "@/actions/user";
-
-const initialState = {};
+import { UploadButton } from "@/lib/uploadthing";
 
 function FieldError({ messages }: { messages?: string[] }) {
   if (!messages?.length) return null;
@@ -31,6 +31,12 @@ export function CompleteProfileForm({ userId }: { userId: string }) {
     initialState,
   );
 
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [resumeUrl, setResumeUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  // console.log("videoUrl", videoUrl);
+  // console.log("resumeUrl", resumeUrl);
   return (
     <main className="min-h-screen bg-sky-50 px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-2xl">
@@ -48,6 +54,10 @@ export function CompleteProfileForm({ userId }: { userId: string }) {
           action={formAction}
           className="space-y-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8"
         >
+          {/* These carry the uploaded URLs into FormData, since the buttons below don't produce a normal form field on their own */}
+          <input type="hidden" name="video" value={videoUrl ?? ""} />
+          <input type="hidden" name="resume" value={resumeUrl ?? ""} />
+
           <div className="space-y-2">
             <Label htmlFor="subject" className="text-black">
               Subject <span className="text-sky-600">*</span>
@@ -119,38 +129,56 @@ export function CompleteProfileForm({ userId }: { userId: string }) {
           <div className="h-px bg-zinc-200" />
 
           <div className="space-y-2">
-            <Label htmlFor="video" className="text-black">
+            <Label className="text-black">
               Intro video <span className="text-zinc-400">(optional)</span>
             </Label>
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-sky-300 bg-sky-50/50 px-4 py-6">
-              <p className="text-sm text-zinc-500">
-                Upload a short video introducing yourself to students.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                className="border-black text-black hover:bg-black hover:text-white"
-              >
-                Upload video
-              </Button>
+            <div className="flex flex-col gap-3 rounded-lg border border-dashed border-sky-300 bg-sky-50/50 px-4 py-6">
+              {videoUrl ? (
+                <p className="text-sm text-green-700">Video uploaded ✓</p>
+              ) : (
+                <p className="text-sm text-zinc-500">
+                  Upload a short video introducing yourself to students.
+                </p>
+              )}
+              <UploadButton
+                endpoint="videoUploader"
+                onUploadBegin={() => setUploading(true)}
+                onClientUploadComplete={(res) => {
+                  setUploading(false);
+                  setVideoUrl(res?.[0]?.ufsUrl ?? null);
+                }}
+                onUploadError={(error) => {
+                  setUploading(false);
+                  console.error("Video upload failed:", error);
+                }}
+              />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="resume" className="text-black">
+            <Label className="text-black">
               Resume <span className="text-zinc-400">(optional)</span>
             </Label>
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-sky-300 bg-sky-50/50 px-4 py-6">
-              <p className="text-sm text-zinc-500">
-                Upload a PDF of your resume or CV.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                className="border-black text-black hover:bg-black hover:text-white"
-              >
-                Upload resume
-              </Button>
+            <div className="flex flex-col gap-3 rounded-lg border border-dashed border-sky-300 bg-sky-50/50 px-4 py-6">
+              {resumeUrl ? (
+                <p className="text-sm text-green-700">Resume uploaded ✓</p>
+              ) : (
+                <p className="text-sm text-zinc-500">
+                  Upload a PDF of your resume or CV.
+                </p>
+              )}
+              <UploadButton
+                endpoint="resumeUploader"
+                onUploadBegin={() => setUploading(true)}
+                onClientUploadComplete={(res) => {
+                  setUploading(false);
+                  setResumeUrl(res?.[0]?.ufsUrl ?? null);
+                }}
+                onUploadError={(error) => {
+                  setUploading(false);
+                  console.error("Resume upload failed:", error);
+                }}
+              />
             </div>
           </div>
 
@@ -183,10 +211,14 @@ export function CompleteProfileForm({ userId }: { userId: string }) {
             <Button
               type="submit"
               size="lg"
-              disabled={pending}
+              disabled={pending || uploading}
               className="bg-black text-white hover:bg-zinc-800 sm:px-10"
             >
-              {pending ? "Saving..." : "Save profile"}
+              {pending
+                ? "Saving..."
+                : uploading
+                  ? "Uploading..."
+                  : "Save profile"}
             </Button>
           </div>
         </form>
