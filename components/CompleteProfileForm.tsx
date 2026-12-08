@@ -15,8 +15,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { subjects } from "@/lib/data";
-import { completeProfile, CompleteProfileState } from "@/actions/user";
+
 import { UploadButton } from "@/lib/uploadthing";
+import {
+  completeProfile,
+  CompleteProfileState,
+} from "@/actions/teacherProfile";
 
 function FieldError({ messages }: { messages?: string[] }) {
   if (!messages?.length) return null;

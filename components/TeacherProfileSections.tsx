@@ -53,7 +53,7 @@ function SectionCard({
           <button
             type="button"
             onClick={onEdit}
-            className="text-xs font-medium text-sky-700 underline underline-offset-2"
+            className="text-xs cursor-pointer font-medium text-sky-700 underline underline-offset-2"
           >
             Edit
           </button>
@@ -89,14 +89,6 @@ export function TeacherProfileSections({
       >
         {editingIntro ? (
           <div className="space-y-3">
-            {teacherProfile.video && !pendingVideoUrl && (
-              <video
-                controls
-                className="aspect-video w-full rounded-lg bg-black"
-              >
-                <source src={teacherProfile.video} type="video/mp4" />
-              </video>
-            )}
             <UploadButton
               endpoint="videoUploader"
               onClientUploadComplete={(res) => {
@@ -132,7 +124,7 @@ export function TeacherProfileSections({
               </Button>
             </div>
           </div>
-        ) : teacherProfile.video ? (
+        ) : teacherProfile.video && !pendingVideoUrl ? (
           <video controls className="aspect-video w-full rounded-lg bg-black">
             <source src={teacherProfile.video} type="video/mp4" />
             Your browser does not support the video tag.
@@ -177,7 +169,7 @@ export function TeacherProfileSections({
                 name="price30"
                 type="number"
                 min="0"
-                step="0.01"
+                step="0.1"
                 defaultValue={teacherProfile.price30}
                 className="h-12 w-full border-zinc-300 focus-visible:ring-sky-500"
               />
@@ -185,7 +177,7 @@ export function TeacherProfileSections({
                 name="price60"
                 type="number"
                 min="0"
-                step="0.01"
+                step="0.1"
                 defaultValue={teacherProfile.price60}
                 className="h-12 w-full border-zinc-300 focus-visible:ring-sky-500"
               />

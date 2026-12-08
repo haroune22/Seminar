@@ -2,14 +2,9 @@ import { notFound } from "next/navigation";
 import { getCurrentUser, getUserById } from "@/actions/user";
 import { db } from "@/drizzle/db";
 import { FollowButton } from "@/components/FollowButton";
-import {
-  Avatar,
-  AvatarBadge,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { TeacherProfileSections } from "@/components/TeacherProfileSections";
+import { updateBio } from "@/actions/teacherProfile";
 
 const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
@@ -52,7 +47,7 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
               />
             ) : undefined
           }
-          // onSaveBio={() => {}}
+          onSaveBio={updateBio}
           // onSaveAvatar={() => {}}
         />
 

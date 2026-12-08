@@ -22,7 +22,7 @@ type ProfileHeaderProps = {
   subjectBadge?: string;
   isOwnProfile: boolean;
   actionSlot?: React.ReactNode;
-  //   onSaveBio?: (formData: FormData) => void | Promise<void>;
+  onSaveBio?: (userId: string, formData: FormData) => void | Promise<void>;
   //   onSaveAvatar?: (url: string) => void | Promise<void>;
 };
 
@@ -31,7 +31,7 @@ export function ProfileHeader({
   subjectBadge,
   isOwnProfile,
   actionSlot,
-  //   onSaveBio,
+  onSaveBio,
   //   onSaveAvatar,
 }: ProfileHeaderProps) {
   const [isEditingBio, setIsEditingBio] = useState(false);
@@ -57,6 +57,7 @@ export function ProfileHeader({
             <div className="flex flex-col items-center gap-2">
               <UploadButton
                 endpoint="imageUploader"
+                className="h-14"
                 onClientUploadComplete={(res) => {
                   const url = res?.[0]?.ufsUrl;
                   if (url) setPendingAvatarUrl(url);
@@ -95,7 +96,7 @@ export function ProfileHeader({
               type="button"
               size="sm"
               variant="outline"
-              className="border-black text-black hover:bg-black hover:text-white"
+              className="border-black cursor-pointer text-black hover:bg-black hover:text-white"
               onClick={() => setIsEditingAvatar(true)}
             >
               Edit photo
@@ -119,17 +120,16 @@ export function ProfileHeader({
         {isEditingBio ? (
           <form
             className="space-y-2"
-            // action={async (formData) => {
-            //   // TODO: onSaveBio should call your update-user server action
-            //   await onSaveBio?.(formData);
-            //   setIsEditingBio(false);
-            // }}
+            action={async (formData) => {
+              await onSaveBio?.(user.id, formData);
+              setIsEditingBio(false);
+            }}
           >
             <Textarea
               name="bio"
               defaultValue={user.bio ?? ""}
               placeholder="Tell students a bit about yourself..."
-              className="min-h-24 w-full border-zinc-300 focus-visible:ring-sky-500"
+              className="h-20 w-full border-zinc-300 focus-visible:ring-sky-500"
             />
             <div className="flex gap-2">
               <Button type="submit" size="sm">
@@ -160,7 +160,7 @@ export function ProfileHeader({
               <button
                 type="button"
                 onClick={() => setIsEditingBio(true)}
-                className="text-xs font-medium text-sky-700 underline underline-offset-2"
+                className="text-xs cursor-pointer font-medium text-sky-700 underline underline-offset-2"
               >
                 Edit
               </button>
