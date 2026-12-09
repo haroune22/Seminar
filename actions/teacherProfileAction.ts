@@ -1,11 +1,15 @@
 "use server";
-import { CompleteProfileSchema, UpdateBioSchema } from "@/lib/zod";
+import {
+  CompleteProfileSchema,
+  UpdateAvatarSchema,
+  UpdateBioSchema,
+} from "@/lib/zod";
 import z from "zod";
 import { db } from "@/drizzle/db";
 import { teacherTable, usersTable } from "@/drizzle/schema";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { getCurrentUser } from "./user";
+import { getCurrentUser } from "./userAction";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm/sql";
 
@@ -84,6 +88,32 @@ export const updateBio = async (userId: string, formData: FormData) => {
     await db
       .update(usersTable)
       .set({ bio: parsed.data.bio })
+      .where(eq(usersTable.id, userId));
+    revalidatePath(`/profile/${userId}`);
+  } catch (error) {
+    console.error("Updating bio failed:", error);
+  }
+};
+
+export const updateAvatar = async (userId: string, url: string) => {
+  const parsed = UpdateAvatarSchema.safeParse({ profilePic: url });
+
+  if (!parsed.success) {
+    console.error("Invalid avatar:", parsed.error);
+    return;
+  }
+
+  const user = await getCurrentUser();
+
+  if (!user || user.id !== userId) {
+    console.error("Unauthorized bio update attempt");
+    return;
+  }
+
+  try {
+    await db
+      .update(usersTable)
+      .set({ profilePic: parsed.data.profilePic })
       .where(eq(usersTable.id, userId));
     revalidatePath(`/profile/${userId}`);
   } catch (error) {

@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
-import { getCurrentUser, getUserById } from "@/actions/user";
+import { getCurrentUser, getUserById } from "@/actions/userAction";
 import { db } from "@/drizzle/db";
 import { FollowButton } from "@/components/FollowButton";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { TeacherProfileSections } from "@/components/TeacherProfileSections";
-import { updateBio } from "@/actions/teacherProfile";
+import { updateAvatar, updateBio } from "@/actions/teacherProfileAction";
 
 const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
+
   const [viewer, profileUser] = await Promise.all([
     getCurrentUser(),
     getUserById(id),
@@ -48,7 +49,7 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
             ) : undefined
           }
           onSaveBio={updateBio}
-          // onSaveAvatar={() => {}}
+          onSaveAvatar={updateAvatar}
         />
 
         {isTeacher && teacherProfile && (

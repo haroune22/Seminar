@@ -26,7 +26,6 @@ type TeacherProfile = {
 type TeacherProfileSectionsProps = {
   teacherProfile: TeacherProfile;
   isOwnProfile: boolean;
-  /** Wire these to your real update-teacher-profile server actions. */
   onSaveTeaching?: (formData: FormData) => void | Promise<void>;
   onSaveVideo?: (url: string) => void | Promise<void>;
   onSaveExperience?: (formData: FormData) => void | Promise<void>;

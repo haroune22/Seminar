@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LogOut } from "lucide-react";
-import { getCurrentUser } from "@/actions/user";
+import { getCurrentUser } from "@/actions/userAction";
 import {
   Avatar,
   AvatarBadge,

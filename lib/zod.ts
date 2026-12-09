@@ -35,6 +35,11 @@ export const CompleteProfileSchema = z.object({
 export const UpdateBioSchema = z.object({
   bio: z.string("Bio is required").min(2, "Bio must be at least 2 characters"),
 });
+export const UpdateAvatarSchema = z.object({
+  profilePic: z
+    .string("profilePic is required")
+    .min(1, "profilePic must be at least 1 characters"),
+});
 
 export type SignInData = z.infer<typeof signInSchema>;
 export type SignUpData = z.infer<typeof signUpSchema>;

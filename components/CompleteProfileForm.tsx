@@ -20,7 +20,7 @@ import { UploadButton } from "@/lib/uploadthing";
 import {
   completeProfile,
   CompleteProfileState,
-} from "@/actions/teacherProfile";
+} from "@/actions/teacherProfileAction";
 
 function FieldError({ messages }: { messages?: string[] }) {
   if (!messages?.length) return null;

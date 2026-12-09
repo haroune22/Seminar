@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/actions/user";
+import { getCurrentUser } from "@/actions/userAction";
 import { CompleteProfileForm } from "@/components/CompleteProfileForm";
 
 export default async function CompleteProfilePage() {

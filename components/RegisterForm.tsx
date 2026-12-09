@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { register, type RegisterState } from "@/actions/user";
+import { register, type RegisterState } from "@/actions/userAction";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

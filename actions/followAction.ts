@@ -1,6 +1,6 @@
 "use server";
 import { db } from "@/drizzle/db";
-import { getCurrentUser } from "./user";
+import { getCurrentUser } from "./userAction";
 import { followsTable } from "@/drizzle/schema";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";

@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { toggleFollow } from "@/actions/follow";
+import { toggleFollow } from "@/actions/followAction";
 
 export function FollowButton({
   teacherId,

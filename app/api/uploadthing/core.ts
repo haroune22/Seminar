@@ -1,4 +1,4 @@
-import { getCurrentUser } from "@/actions/user";
+import { getCurrentUser } from "@/actions/userAction";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
 

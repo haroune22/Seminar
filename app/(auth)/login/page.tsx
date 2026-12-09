@@ -1,4 +1,4 @@
-import { login } from "@/actions/user";
+import { login } from "@/actions/userAction";
 import { RedirectIfLoggedIn } from "@/components/redirect-if-logged-in";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

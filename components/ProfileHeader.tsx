@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Pencil } from "lucide-react";
 import {
   Avatar,
   AvatarBadge,
@@ -9,7 +10,7 @@ import {
 } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { UploadButton } from "@/lib/uploadthing";
+import { useUploadThing } from "@/lib/uploadthing";
 
 type ProfileHeaderProps = {
   user: {
@@ -23,7 +24,7 @@ type ProfileHeaderProps = {
   isOwnProfile: boolean;
   actionSlot?: React.ReactNode;
   onSaveBio?: (userId: string, formData: FormData) => void | Promise<void>;
-  //   onSaveAvatar?: (url: string) => void | Promise<void>;
+  onSaveAvatar?: (userId: string, url: string) => void | Promise<void>;
 };
 
 export function ProfileHeader({
@@ -32,76 +33,97 @@ export function ProfileHeader({
   isOwnProfile,
   actionSlot,
   onSaveBio,
-  //   onSaveAvatar,
+  onSaveAvatar,
 }: ProfileHeaderProps) {
   const [isEditingBio, setIsEditingBio] = useState(false);
-  const [isEditingAvatar, setIsEditingAvatar] = useState(false);
   const [pendingAvatarUrl, setPendingAvatarUrl] = useState<string | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const { startUpload, isUploading } = useUploadThing("imageUploader", {
+    onClientUploadComplete: (res) => {
+      const url = res?.[0]?.ufsUrl;
+      if (url) setPendingAvatarUrl(url);
+    },
+    onUploadError: (error) => {
+      console.error("Avatar upload failed:", error);
+    },
+  });
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) startUpload([file]);
+    e.target.value = "";
+  };
 
   return (
     <div className="flex flex-col gap-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm sm:flex-row sm:items-start">
       <div className="flex shrink-0 flex-col items-center gap-2">
-        <Avatar className="h-28 w-28 border-2 border-zinc-200">
-          <AvatarImage
-            src={pendingAvatarUrl ?? user.profilePic ?? ""}
-            alt={user.username}
-          />
-          <AvatarFallback className="bg-zinc-100 text-3xl font-semibold text-zinc-600">
-            {user.username?.charAt(0).toUpperCase() ?? "?"}
-          </AvatarFallback>
-          <AvatarBadge className="h-5 w-5 border-2 border-white bg-green-500" />
-        </Avatar>
-
-        {isOwnProfile &&
-          (isEditingAvatar ? (
-            <div className="flex flex-col items-center gap-2">
-              <UploadButton
-                endpoint="imageUploader"
-                className="h-14"
-                onClientUploadComplete={(res) => {
-                  const url = res?.[0]?.ufsUrl;
-                  if (url) setPendingAvatarUrl(url);
-                }}
+        {isOwnProfile ? (
+          <div className="group relative h-28 w-28">
+            <Avatar className="h-28 w-28 border-2 border-zinc-200">
+              <AvatarImage
+                src={pendingAvatarUrl ?? user.profilePic ?? undefined}
+                alt={user.username}
               />
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={!pendingAvatarUrl}
-                  //   onClick={async () => {
-                  //     if (pendingAvatarUrl) {
-                  //       // TODO: onSaveAvatar should call your update-user server action
-                  //       await onSaveAvatar?.(pendingAvatarUrl);
-                  //     }
-                  //     setIsEditingAvatar(false);
-                  //   }}
-                >
-                  Save
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    setPendingAvatarUrl(null);
-                    setIsEditingAvatar(false);
-                  }}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          ) : (
+              <AvatarFallback className="bg-zinc-100 text-3xl font-semibold text-zinc-600">
+                {user.username?.charAt(0).toUpperCase() ?? "?"}
+              </AvatarFallback>
+            </Avatar>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+              aria-label="Edit profile photo"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-full bg-black/0 text-white opacity-0 transition-all duration-150 group-hover:bg-black/40 group-hover:opacity-100 cursor-pointer disabled:cursor-wait"
+            >
+              <Pencil className="h-5 w-5" />
+              <span className="text-[11px] font-medium">
+                {isUploading ? "Uploading..." : "Edit photo"}
+              </span>
+            </button>
+          </div>
+        ) : (
+          <Avatar className="h-28 w-28 border-2 border-zinc-200">
+            <AvatarImage src={user.profilePic ?? ""} alt={user.username} />
+            <AvatarFallback className="bg-zinc-100 text-3xl font-semibold text-zinc-600">
+              {user.username?.charAt(0).toUpperCase() ?? "?"}
+            </AvatarFallback>
+            <AvatarBadge className="h-5 w-5 border-2 border-white bg-green-500" />
+          </Avatar>
+        )}
+
+        {isOwnProfile && pendingAvatarUrl && (
+          <div className="flex gap-2">
             <Button
               type="button"
               size="sm"
-              variant="outline"
-              className="border-black cursor-pointer text-black hover:bg-black hover:text-white"
-              onClick={() => setIsEditingAvatar(true)}
+              onClick={async () => {
+                await onSaveAvatar?.(user.id, pendingAvatarUrl);
+                setPendingAvatarUrl(null);
+              }}
             >
-              Edit photo
+              Save
             </Button>
-          ))}
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setPendingAvatarUrl(null)}
+            >
+              Cancel
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="flex-1 space-y-3">
