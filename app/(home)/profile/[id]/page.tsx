@@ -4,7 +4,13 @@ import { db } from "@/drizzle/db";
 import { FollowButton } from "@/components/FollowButton";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { TeacherProfileSections } from "@/components/TeacherProfileSections";
-import { updateAvatar, updateBio } from "@/actions/teacherProfileAction";
+import {
+  updateAvatar,
+  updateBio,
+  updateExperience,
+  updateIntro,
+  updateTeachingInfo,
+} from "@/actions/teacherProfileAction";
 
 const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
@@ -32,35 +38,40 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
       : Promise.resolve(null),
   ]);
 
-  // console.log(teacherProfile);
   return (
     <main className="min-h-screen bg-sky-50 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <ProfileHeader
-          user={profileUser}
-          subjectBadge={teacherProfile?.subject}
-          isOwnProfile={isOwnProfile}
-          actionSlot={
-            !isOwnProfile && isTeacher && viewer?.role === "Student" ? (
-              <FollowButton
-                teacherId={profileUser.id}
-                initiallyFollowing={alreadyFollowing}
-              />
-            ) : undefined
-          }
-          onSaveBio={updateBio}
-          onSaveAvatar={updateAvatar}
-        />
+      <div className="mx-auto max-w-6xl">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_1fr] lg:items-start">
+          <div className="lg:sticky lg:top-10">
+            <ProfileHeader
+              user={profileUser}
+              teacherProfile={teacherProfile}
+              isOwnProfile={isOwnProfile}
+              actionSlot={
+                !isOwnProfile && isTeacher && viewer?.role === "Student" ? (
+                  <FollowButton
+                    teacherId={profileUser.id}
+                    initiallyFollowing={alreadyFollowing}
+                  />
+                ) : undefined
+              }
+              onSaveBio={updateBio}
+              onSaveAvatar={updateAvatar}
+            />
+          </div>
 
-        {isTeacher && teacherProfile && (
-          <TeacherProfileSections
-            teacherProfile={teacherProfile}
-            isOwnProfile={isOwnProfile}
-            // onSaveTeaching={() => {}}
-            // onSaveVideo={() => {}}
-            // onSaveExperience={() => {}}
-          />
-        )}
+          <div className="space-y-6">
+            {isTeacher && teacherProfile && (
+              <TeacherProfileSections
+                teacherProfile={teacherProfile}
+                isOwnProfile={isOwnProfile}
+                onSaveTeaching={updateTeachingInfo}
+                onSaveVideo={updateIntro}
+                onSaveExperience={updateExperience}
+              />
+            )}
+          </div>
+        </div>
       </div>
     </main>
   );

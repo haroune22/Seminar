@@ -20,7 +20,11 @@ type ProfileHeaderProps = {
     profilePic: string | null;
     role: "Student" | "Teacher";
   };
-  subjectBadge?: string;
+  teacherProfile?: {
+    subject: string;
+    price30: string;
+    price60: string;
+  } | null;
   isOwnProfile: boolean;
   actionSlot?: React.ReactNode;
   onSaveBio?: (userId: string, formData: FormData) => void | Promise<void>;
@@ -29,7 +33,7 @@ type ProfileHeaderProps = {
 
 export function ProfileHeader({
   user,
-  subjectBadge,
+  teacherProfile,
   isOwnProfile,
   actionSlot,
   onSaveBio,
@@ -57,8 +61,8 @@ export function ProfileHeader({
   };
 
   return (
-    <div className="flex flex-col gap-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm sm:flex-row sm:items-start">
-      <div className="flex shrink-0 flex-col items-center gap-2">
+    <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
+      <div className="flex flex-col items-center text-center">
         {isOwnProfile ? (
           <div className="group relative h-28 w-28">
             <Avatar className="h-28 w-28 border-2 border-zinc-200">
@@ -103,7 +107,7 @@ export function ProfileHeader({
         )}
 
         {isOwnProfile && pendingAvatarUrl && (
-          <div className="flex gap-2">
+          <div className="mt-2 flex gap-2">
             <Button
               type="button"
               size="sm"
@@ -124,21 +128,60 @@ export function ProfileHeader({
             </Button>
           </div>
         )}
+
+        <h1 className="mt-4 text-xl font-bold text-black">{user.username}</h1>
+
+        {teacherProfile && (
+          <p className="mt-0.5 text-sm font-medium text-sky-700">
+            {teacherProfile.subject} teacher
+          </p>
+        )}
+
+        <span className="mt-2 rounded-full bg-black px-3 py-1 text-xs font-medium text-white">
+          {user.role}
+        </span>
+
+        {user.role === "Teacher" && (
+          <p className="mt-2 text-sm text-zinc-400">⭐ — no ratings yet</p>
+        )}
+
+        {/* Stats row — wire real counts in once follower/session data exists */}
+        <div className="mt-4 grid w-full grid-cols-2 gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-200 text-center">
+          <div className="bg-white px-2 py-3">
+            <p className="text-lg font-bold text-black">—</p>
+            <p className="text-xs text-zinc-500">
+              {user.role === "Teacher" ? "Students" : "Following"}
+            </p>
+          </div>
+          <div className="bg-white px-2 py-3">
+            <p className="text-lg font-bold text-black">—</p>
+            <p className="text-xs text-zinc-500">
+              {user.role === "Teacher" ? "Followers" : "Sessions"}
+            </p>
+          </div>
+        </div>
       </div>
 
-      <div className="flex-1 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold text-black">{user.username}</h1>
-          <span className="rounded-full bg-black px-3 py-1 text-xs font-medium text-white">
-            {user.role}
-          </span>
-          {subjectBadge && (
-            <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-medium text-sky-700">
-              {subjectBadge}
+      {teacherProfile && (
+        <div className="mt-5 space-y-3 border-t border-zinc-100 pt-5">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-zinc-500">30 min lesson</span>
+            <span className="font-semibold text-black">
+              ${teacherProfile.price30}
             </span>
-          )}
+          </div>
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-zinc-500">60 min lesson</span>
+            <span className="font-semibold text-black">
+              ${teacherProfile.price60}
+            </span>
+          </div>
         </div>
+      )}
 
+      {actionSlot && <div className="mt-5">{actionSlot}</div>}
+
+      <div className="mt-5 border-t border-zinc-100 pt-5 text-left">
         {isEditingBio ? (
           <form
             className="space-y-2"
@@ -151,7 +194,7 @@ export function ProfileHeader({
               name="bio"
               defaultValue={user.bio ?? ""}
               placeholder="Tell students a bit about yourself..."
-              className="h-20 w-full border-zinc-300 focus-visible:ring-sky-500"
+              className="h-24 w-full border-zinc-300 focus-visible:ring-sky-500"
             />
             <div className="flex gap-2">
               <Button type="submit" size="sm">
@@ -168,15 +211,13 @@ export function ProfileHeader({
             </div>
           </form>
         ) : (
-          <div className="flex items-start gap-2">
+          <div className="space-y-1">
             {user.bio ? (
-              <p className="max-w-xl text-sm leading-relaxed text-zinc-600">
+              <p className="text-sm leading-relaxed text-zinc-600">
                 {user.bio}
               </p>
             ) : (
-              <p className="max-w-xl text-sm italic text-zinc-400">
-                No bio yet.
-              </p>
+              <p className="text-sm italic text-zinc-400">No bio yet.</p>
             )}
             {isOwnProfile && (
               <button
@@ -184,18 +225,12 @@ export function ProfileHeader({
                 onClick={() => setIsEditingBio(true)}
                 className="text-xs cursor-pointer font-medium text-sky-700 underline underline-offset-2"
               >
-                Edit
+                Edit bio
               </button>
             )}
           </div>
         )}
-
-        {user.role === "Teacher" && (
-          <p className="text-sm text-zinc-400">⭐ — no ratings yet</p>
-        )}
       </div>
-
-      {actionSlot}
     </div>
   );
 }

@@ -3,6 +3,9 @@ import {
   CompleteProfileSchema,
   UpdateAvatarSchema,
   UpdateBioSchema,
+  UpdateExperienceSchema,
+  UpdateIntoSchema,
+  UpdateTeachingSchema,
 } from "@/lib/zod";
 import z from "zod";
 import { db } from "@/drizzle/db";
@@ -117,6 +120,88 @@ export const updateAvatar = async (userId: string, url: string) => {
       .where(eq(usersTable.id, userId));
     revalidatePath(`/profile/${userId}`);
   } catch (error) {
-    console.error("Updating bio failed:", error);
+    console.error("Updating avatar failed:", error);
+  }
+};
+
+export const updateIntro = async (userId: string, url: string) => {
+  const parsed = UpdateIntoSchema.safeParse({ video: url });
+
+  if (!parsed.success) {
+    console.error("Invalid intro:", parsed.error);
+    return;
+  }
+
+  const user = await getCurrentUser();
+
+  if (!user || user.id !== userId) {
+    console.error("Unauthorized bio update attempt");
+    return;
+  }
+
+  try {
+    await db
+      .update(teacherTable)
+      .set({ video: parsed.data.video })
+      .where(eq(teacherTable.userId, userId));
+    revalidatePath(`/profile/${userId}`);
+  } catch (error) {
+    console.error("Updating intro failed:", error);
+  }
+};
+export const updateTeachingInfo = async (
+  userId: string,
+  formData: FormData,
+) => {
+  const parsed = UpdateTeachingSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    console.error("Invalid teaching data:", parsed.error);
+    return;
+  }
+
+  const { price30, price60, subject } = parsed.data;
+  const user = await getCurrentUser();
+
+  if (!user || user.id !== userId) {
+    console.error("Unauthorized bio update attempt");
+    return;
+  }
+
+  try {
+    await db
+      .update(teacherTable)
+      .set({ subject, price30: String(price30), price60: String(price60) })
+      .where(eq(teacherTable.userId, userId));
+    revalidatePath(`/profile/${userId}`);
+  } catch (error) {
+    console.error("Updating teaching info failed:", error);
+  }
+};
+
+export const updateExperience = async (userId: string, formData: FormData) => {
+  const parsed = UpdateExperienceSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    console.error("Invalid experience:", parsed.error);
+    return;
+  }
+
+  const { resume, workExp } = parsed.data;
+  const user = await getCurrentUser();
+
+  if (!user || user.id !== userId) {
+    console.error("Unauthorized bio update attempt");
+    return;
+  }
+
+  try {
+    await db
+      .update(teacherTable)
+      .set({ resume, workExp })
+      .where(eq(teacherTable.userId, userId));
+    revalidatePath(`/profile/${userId}`);
+  } catch (error) {
+    console.error("Updating experience failed:", error);
   }
 };
