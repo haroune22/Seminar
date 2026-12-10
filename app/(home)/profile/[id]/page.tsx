@@ -11,6 +11,7 @@ import {
   updateIntro,
   updateTeachingInfo,
 } from "@/actions/teacherProfileAction";
+import { getFollowersCount } from "@/actions/followAction";
 
 const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
@@ -38,6 +39,8 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
       : Promise.resolve(null),
   ]);
 
+  const followersCount = await getFollowersCount(id);
+
   return (
     <main className="min-h-screen bg-sky-50 px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
@@ -46,6 +49,7 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
             <ProfileHeader
               user={profileUser}
               teacherProfile={teacherProfile}
+              followersCount={followersCount?.count || 0}
               isOwnProfile={isOwnProfile}
               actionSlot={
                 !isOwnProfile && isTeacher && viewer?.role === "Student" ? (

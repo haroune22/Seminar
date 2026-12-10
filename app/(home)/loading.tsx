@@ -2,7 +2,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 const LoadingPage = () => {
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-blue-100/50">
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-blue-100/30">
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72" />
 
       <div

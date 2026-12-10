@@ -25,6 +25,7 @@ type ProfileHeaderProps = {
     price30: string;
     price60: string;
   } | null;
+  followersCount: number;
   isOwnProfile: boolean;
   actionSlot?: React.ReactNode;
   onSaveBio?: (userId: string, formData: FormData) => void | Promise<void>;
@@ -34,6 +35,7 @@ type ProfileHeaderProps = {
 export function ProfileHeader({
   user,
   teacherProfile,
+  followersCount,
   isOwnProfile,
   actionSlot,
   onSaveBio,
@@ -145,7 +147,6 @@ export function ProfileHeader({
           <p className="mt-2 text-sm text-zinc-400">⭐ — no ratings yet</p>
         )}
 
-        {/* Stats row — wire real counts in once follower/session data exists */}
         <div className="mt-4 grid w-full grid-cols-2 gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-200 text-center">
           <div className="bg-white px-2 py-3">
             <p className="text-lg font-bold text-black">—</p>
@@ -154,7 +155,9 @@ export function ProfileHeader({
             </p>
           </div>
           <div className="bg-white px-2 py-3">
-            <p className="text-lg font-bold text-black">—</p>
+            <p className="text-lg font-bold text-black">
+              {followersCount ? followersCount : 0}
+            </p>
             <p className="text-xs text-zinc-500">
               {user.role === "Teacher" ? "Followers" : "Sessions"}
             </p>

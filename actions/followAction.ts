@@ -1,8 +1,8 @@
 "use server";
 import { db } from "@/drizzle/db";
-import { getCurrentUser } from "./userAction";
+import { getCurrentUser, getUserById } from "./userAction";
 import { followsTable } from "@/drizzle/schema";
-import { and, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export async function toggleFollow(teacherId: string) {
@@ -48,3 +48,21 @@ export async function toggleFollow(teacherId: string) {
 
   revalidatePath(`/profile/${teacherId}`);
 }
+
+export const getFollowersCount = async (userId: string) => {
+  const user = await getUserById(userId);
+
+  if (!user || user.role !== "Teacher") {
+    throw new Error("this user is not a teacher");
+  }
+  try {
+    const followersCount = await db
+      .select({ count: count() })
+      .from(followsTable)
+      .where(eq(followsTable.followingId, userId));
+
+    return followersCount ? followersCount[0] : { count: 0 };
+  } catch (error) {
+    console.error("getFollowersCount error:", error);
+  }
+};
