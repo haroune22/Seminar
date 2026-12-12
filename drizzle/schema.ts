@@ -12,6 +12,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+import { string } from "zod";
 
 export const timestamps = {
   updatedAt: timestamp()
