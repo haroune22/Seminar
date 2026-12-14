@@ -1,5 +1,5 @@
 import { getTeacherDirectory } from "@/actions/teacherAction";
-// import { TeacherCard } from "@/components/TeacherCard";
+import { TeacherCard } from "@/components/TeacherCard";
 import { TeacherFilters } from "@/components/TeacherFilters";
 import { HomePagination } from "@/components/HomePagination";
 
@@ -33,8 +33,7 @@ const Home = async ({
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {teachers.map((teacher) => (
-              <h1 key={teacher.userId}> {teacher?.username}</h1>
-              // <TeacherCard key={teacher.userId} {...teacher} />
+              <TeacherCard key={teacher.userId} {...teacher} />
             ))}
           </div>
         )}

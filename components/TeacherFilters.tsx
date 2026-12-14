@@ -65,7 +65,7 @@ export function TeacherFilters() {
       <Button
         type="button"
         onClick={applyFilters}
-        className="h-11 bg-black text-white hover:bg-zinc-800"
+        className="h-11 bg-blue-700 cursor-pointer w-20 text-white hover:bg-blue-600"
       >
         Search
       </Button>

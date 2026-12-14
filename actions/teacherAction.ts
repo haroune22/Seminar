@@ -47,6 +47,7 @@ export const getTeacherDirectory = async (filters: TeacherFilters) => {
         subject: teacherTable.subject,
         price30: teacherTable.price30,
         price60: teacherTable.price60,
+        video: teacherTable.video,
       })
       .from(teacherTable)
       .innerJoin(usersTable, eq(teacherTable.userId, usersTable.id))
