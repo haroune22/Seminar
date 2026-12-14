@@ -1,7 +1,7 @@
 import { getTeacherDirectory } from "@/actions/teacherAction";
 // import { TeacherCard } from "@/components/TeacherCard";
-// import { TeacherFilters } from "@/components/TeacherFilters";
-// import { TeacherPagination } from "@/components/TeacherPagination";
+import { TeacherFilters } from "@/components/TeacherFilters";
+import { HomePagination } from "@/components/HomePagination";
 
 const Home = async ({
   searchParams,
@@ -24,7 +24,7 @@ const Home = async ({
           </p>
         </div>
 
-        {/* <TeacherFilters /> */}
+        <TeacherFilters />
 
         {teachers.length === 0 ? (
           <p className="py-16 text-center text-zinc-400">
@@ -39,11 +39,11 @@ const Home = async ({
           </div>
         )}
 
-        {/* <TeacherPagination
+        <HomePagination
           currentPage={currentPage}
           totalPages={totalPages}
           searchParams={params}
-        /> */}
+        />
       </div>
     </main>
   );

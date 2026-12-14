@@ -18,7 +18,7 @@ export const getTeacherDirectory = async (filters: TeacherFilters) => {
   const conditions = [];
 
   if (filters.q) {
-    conditions.push(ilike(usersTable.username, `%${filters.q}`));
+    conditions.push(ilike(usersTable.username, `%${filters.q}%`));
   }
   if (
     filters.subject &&
