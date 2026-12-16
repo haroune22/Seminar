@@ -40,7 +40,7 @@ export function TeacherCard({
       href={`/profile/${userId}`}
       className="group flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition-shadow hover:shadow-md"
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100">
+      <div className="relative aspect-4/3 w-full overflow-hidden bg-zinc-100">
         {profilePic ? (
           <Image
             src={profilePic}

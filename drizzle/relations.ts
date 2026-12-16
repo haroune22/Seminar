@@ -28,8 +28,15 @@ export const relations = defineRelations(schema, (r) => ({
   },
   teacherTable: {
     user: r.one.usersTable({
-      from: r.teacherTable.updatedAt,
+      from: r.teacherTable.userId,
       to: r.usersTable.id,
+    }),
+    teacherAvailability: r.many.teacherAvailabilityTable(),
+  },
+  teacherAvailabilityTable: {
+    teacher: r.one.teacherTable({
+      from: r.teacherAvailabilityTable.teacherId,
+      to: r.teacherTable.id,
     }),
   },
 }));

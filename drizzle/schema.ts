@@ -1,12 +1,14 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  date,
   index,
   integer,
   numeric,
   pgEnum,
   pgTable,
   text,
+  time,
   timestamp,
   unique,
   uuid,
@@ -118,4 +120,32 @@ export const teacherTable = pgTable(
     ...timestamps,
   },
   (table) => [index("subject_idx").on(table.subject)],
+);
+
+export const teacherAvailabilityTable = pgTable(
+  "teacherAvailability",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    teacherId: uuid()
+      .notNull()
+      .references(() => teacherTable.id, { onDelete: "cascade" }),
+    workingDay: date("workingDay").notNull(),
+    timeZone: varchar("timeZone", { length: 100 }).notNull(),
+    startTime: timestamp("startTime", { withTimezone: true }).notNull(),
+    endTime: timestamp("endTime", { withTimezone: true }).notNull(),
+    createdAt: timestamp("createdAt", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updatedAt", { withTimezone: true }).$onUpdate(
+      () => new Date(),
+    ),
+  },
+  (table) => [
+    index("teacherId_idx").on(table.teacherId),
+    unique("teacher_day_unique").on(table.teacherId, table.workingDay),
+    check(
+      "availability_time_order",
+      sql`${table.endTime} > ${table.startTime}`,
+    ),
+  ],
 );
