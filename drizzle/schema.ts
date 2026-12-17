@@ -8,7 +8,6 @@ import {
   pgEnum,
   pgTable,
   text,
-  time,
   timestamp,
   unique,
   uuid,

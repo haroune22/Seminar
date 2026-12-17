@@ -12,6 +12,7 @@ import {
   updateTeachingInfo,
 } from "@/actions/teacherProfileAction";
 import { getFollowersCount } from "@/actions/followAction";
+import TeacherAvailabilityEditor from "@/components/TeacherAvailabilityEditor";
 
 const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
@@ -66,13 +67,21 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
 
           <div className="space-y-6">
             {isTeacher && teacherProfile && (
-              <TeacherProfileSections
-                teacherProfile={teacherProfile}
-                isOwnProfile={isOwnProfile}
-                onSaveTeaching={updateTeachingInfo}
-                onSaveVideo={updateIntro}
-                onSaveExperience={updateExperience}
-              />
+              <>
+                <TeacherProfileSections
+                  teacherProfile={teacherProfile}
+                  isOwnProfile={isOwnProfile}
+                  onSaveTeaching={updateTeachingInfo}
+                  onSaveVideo={updateIntro}
+                  onSaveExperience={updateExperience}
+                />
+                <TeacherAvailabilityEditor
+                  teacherId={teacherProfile.userId}
+                  existingAvailability={[]} // TODO: fetch availability
+                  isOwnProfile={isOwnProfile}
+                  onSaveDay={() => {}} // TODO: save action
+                />
+              </>
             )}
           </div>
         </div>
