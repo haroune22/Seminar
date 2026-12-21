@@ -1,6 +1,14 @@
+"use server";
+import { auth } from "@/auth";
+import { DayAvailability } from "@/components/TeacherAvailabilityEditor";
 import { db } from "@/drizzle/db";
-import { teacherSubjects, teacherTable, usersTable } from "@/drizzle/schema";
-import { and, count, eq, ilike, lte } from "drizzle-orm";
+import {
+  teacherAvailabilityTable,
+  teacherSubjects,
+  teacherTable,
+  usersTable,
+} from "@/drizzle/schema";
+import { count, ilike, lte } from "drizzle-orm";
 
 export type TeacherFilters = {
   q?: string;
@@ -66,4 +74,68 @@ export const getTeacherDirectory = async (filters: TeacherFilters) => {
     totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
     currentPage: page,
   };
+};
+
+import { eq, and } from "drizzle-orm";
+
+export const saveAvailabilityDay = async (
+  teacherId: string,
+  date: Date,
+  entry: DayAvailability,
+  timeZone: string,
+) => {
+  if (!teacherId || !date || !entry || !timeZone) {
+    console.error("Missing data");
+    return;
+  }
+
+  const session = await auth();
+
+  if (!session?.user) {
+    console.error("Not authenticated");
+    return;
+  }
+
+  const teacher = await db.query.teacherTable.findFirst({
+    where: {
+      id: teacherId,
+      userId: session.user.id,
+    },
+  });
+
+  if (!teacher) {
+    console.error("Teacher does not exist or does not belong to this user");
+    return;
+  }
+
+  const toIso = (d: Date) => d.toISOString().slice(0, 10);
+  const workingDayIso = toIso(date);
+
+  const startTime = new Date(`${workingDayIso}T${entry.startTime}:00`);
+  const endTime = new Date(`${workingDayIso}T${entry.endTime}:00`);
+
+  try {
+    await db
+      .insert(teacherAvailabilityTable)
+      .values({
+        teacherId,
+        workingDay: workingDayIso,
+        startTime,
+        endTime,
+        timeZone,
+      })
+      .onConflictDoUpdate({
+        target: [
+          teacherAvailabilityTable.teacherId,
+          teacherAvailabilityTable.workingDay,
+        ],
+        set: {
+          startTime,
+          endTime,
+          timeZone,
+        },
+      });
+  } catch (error) {
+    console.error("Saving availability failed:", error);
+  }
 };

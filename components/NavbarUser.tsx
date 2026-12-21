@@ -36,10 +36,10 @@ export async function NavbarUser() {
         }}
       >
         <Button
-          className="py-6 px-5 flex items-center justify-center"
+          className="py-6 px-4 flex items-center justify-center"
           variant="destructive"
         >
-          <LogOut className="ml-4" />
+          <LogOut className="mr-1" />
           Logout
         </Button>
       </form>
