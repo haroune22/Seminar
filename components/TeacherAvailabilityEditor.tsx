@@ -115,9 +115,6 @@ const TeacherAvailabilityEditor = ({
           const key = toIso(day.date);
           const entry = draft[key];
           const isAvailable = entry?.isAvailable ?? false;
-          // console.log("key", key);
-          // console.log("entry", entry);
-          // console.log("isAvailable", isAvailable);
 
           return (
             <div

@@ -13,7 +13,10 @@ import {
 } from "@/actions/teacherProfileAction";
 import { getFollowersCount } from "@/actions/followAction";
 import TeacherAvailabilityEditor from "@/components/TeacherAvailabilityEditor";
-import { saveAvailabilityDay } from "@/actions/teacherAction";
+import {
+  getTeacherAvailability,
+  saveAvailabilityDay,
+} from "@/actions/teacherAction";
 
 const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
@@ -40,6 +43,10 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
       ? db.query.teacherTable.findFirst({ where: { userId: profileUser.id } })
       : Promise.resolve(null),
   ]);
+
+  const availability = await getTeacherAvailability(
+    teacherProfile?.id || profileUser.id,
+  );
 
   const followersCount = await getFollowersCount(id);
 
@@ -78,7 +85,7 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
                 />
                 <TeacherAvailabilityEditor
                   teacherId={teacherProfile.id}
-                  existingAvailability={[]} // TODO: fetch availability
+                  existingAvailability={availability} // TODO: fetch availability
                   isOwnProfile={isOwnProfile}
                   onSaveDay={saveAvailabilityDay} // TODO: save action
                 />

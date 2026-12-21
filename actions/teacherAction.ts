@@ -1,6 +1,9 @@
 "use server";
 import { auth } from "@/auth";
-import { DayAvailability } from "@/components/TeacherAvailabilityEditor";
+import {
+  DayAvailability,
+  ExistingAvailability,
+} from "@/components/TeacherAvailabilityEditor";
 import { db } from "@/drizzle/db";
 import {
   teacherAvailabilityTable,
@@ -139,3 +142,25 @@ export const saveAvailabilityDay = async (
     console.error("Saving availability failed:", error);
   }
 };
+
+export async function getTeacherAvailability(
+  teacherId: string,
+): Promise<ExistingAvailability[]> {
+  const rows = await db.query.teacherAvailabilityTable.findMany({
+    where: { teacherId },
+  });
+
+  return rows.map((row) => ({
+    workingDay: row.workingDay,
+    startTime: row.startTime.toLocaleTimeString("en-GB", {
+      timeZone: row.timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+    endTime: row.endTime.toLocaleTimeString("en-GB", {
+      timeZone: row.timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+  }));
+}
