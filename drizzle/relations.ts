@@ -33,7 +33,7 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.usersTable.id,
     }),
     teacherAvailability: r.many.teacherAvailabilityTable(),
-    teacherBookings: r.many.teacherBookingsTable({}),
+    teacherBookings: r.many.teacherBookingsTable(),
   },
   teacherAvailabilityTable: {
     teacher: r.one.teacherTable({

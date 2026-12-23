@@ -21,6 +21,16 @@ export const timestamps = {
   createdAt: timestamp().defaultNow().notNull(),
 };
 
+export const bookingDurationEnum = pgEnum("bookingDuration", ["30", "60"]);
+export const bookingStatusEnum = pgEnum("bookingStatus", [
+  "pending",
+  "confirmed",
+  "cancelled_by_student",
+  "cancelled_by_teacher",
+  "no-show",
+  "completed",
+]);
+
 export const teacherSubjects = pgEnum("subject", [
   "English",
   "Spanish",
@@ -149,16 +159,6 @@ export const teacherAvailabilityTable = pgTable(
   ],
 );
 
-const bookingDurationEnum = pgEnum("booking_duration", ["30", "60"]);
-const bookingStatusEnum = pgEnum("booking_status", [
-  "pending",
-  "confirmed",
-  "cancelled_by_student",
-  "cancelled_by_teacher",
-  "no-show",
-  "completed",
-]);
-
 export const teacherBookingsTable = pgTable(
   "teacherBookings",
   {
@@ -182,7 +182,7 @@ export const teacherBookingsTable = pgTable(
     ),
   },
   (table) => [
-    index("teacherId_idx").on(table.teacherId),
+    index("teacherId_Booking_idx").on(table.teacherId),
     index("studentId_idx").on(table.studentId),
     check("booking_time_order", sql`${table.endTime} > ${table.startTime}`),
     unique("teacher_booking_time_unique").on(
