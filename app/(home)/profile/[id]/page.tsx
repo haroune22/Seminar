@@ -44,9 +44,9 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
       : Promise.resolve(null),
   ]);
 
-  const availability = await getTeacherAvailability(
-    teacherProfile?.id || profileUser.id,
-  );
+  const availability = isTeacher
+    ? await getTeacherAvailability(teacherProfile?.id || profileUser.id)
+    : [];
 
   const followersCount = await getFollowersCount(id);
 
@@ -85,9 +85,9 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
                 />
                 <TeacherAvailabilityEditor
                   teacherId={teacherProfile.id}
-                  existingAvailability={availability} // TODO: fetch availability
+                  existingAvailability={availability}
                   isOwnProfile={isOwnProfile}
-                  onSaveDay={saveAvailabilityDay} // TODO: save action
+                  onSaveDay={saveAvailabilityDay}
                 />
               </>
             )}

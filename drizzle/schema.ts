@@ -148,3 +148,47 @@ export const teacherAvailabilityTable = pgTable(
     ),
   ],
 );
+
+const bookingDurationEnum = pgEnum("booking_duration", ["30", "60"]);
+const bookingStatusEnum = pgEnum("booking_status", [
+  "pending",
+  "confirmed",
+  "cancelled_by_student",
+  "cancelled_by_teacher",
+  "no-show",
+  "completed",
+]);
+
+export const teacherBookingsTable = pgTable(
+  "teacherBookings",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    teacherId: uuid()
+      .notNull()
+      .references(() => teacherTable.id, { onDelete: "cascade" }),
+    studentId: uuid()
+      .notNull()
+      .references(() => usersTable.id, { onDelete: "cascade" }),
+    startTime: timestamp("startTime", { withTimezone: true }).notNull(),
+    endTime: timestamp("endTime", { withTimezone: true }).notNull(),
+    price: numeric("price").notNull(),
+    duration: bookingDurationEnum().notNull(),
+    status: bookingStatusEnum().default("pending").notNull(),
+    createdAt: timestamp("createdAt", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updatedAt", { withTimezone: true }).$onUpdate(
+      () => new Date(),
+    ),
+  },
+  (table) => [
+    index("teacherId_idx").on(table.teacherId),
+    index("studentId_idx").on(table.studentId),
+    check("booking_time_order", sql`${table.endTime} > ${table.startTime}`),
+    unique("teacher_booking_time_unique").on(
+      table.teacherId,
+      table.startTime,
+      table.endTime,
+    ),
+  ],
+);

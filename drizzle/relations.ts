@@ -7,6 +7,7 @@ export const relations = defineRelations(schema, (r) => ({
     following: r.many.followsTable({ alias: "followedSide" }),
     followers: r.many.followsTable({ alias: "followerSide" }),
     teacherProfile: r.one.teacherTable(),
+    Bookings: r.many.teacherBookingsTable(),
   },
   postsTable: {
     author: r.one.usersTable({
@@ -32,11 +33,22 @@ export const relations = defineRelations(schema, (r) => ({
       to: r.usersTable.id,
     }),
     teacherAvailability: r.many.teacherAvailabilityTable(),
+    teacherBookings: r.many.teacherBookingsTable({}),
   },
   teacherAvailabilityTable: {
     teacher: r.one.teacherTable({
       from: r.teacherAvailabilityTable.teacherId,
       to: r.teacherTable.id,
+    }),
+  },
+  teacherBookingsTable: {
+    teacher: r.one.teacherTable({
+      from: r.teacherBookingsTable.teacherId,
+      to: r.teacherTable.id,
+    }),
+    student: r.one.usersTable({
+      from: r.teacherBookingsTable.studentId,
+      to: r.usersTable.id,
     }),
   },
 }));
