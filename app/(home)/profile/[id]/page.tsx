@@ -17,6 +17,8 @@ import {
   getTeacherAvailability,
   saveAvailabilityDay,
 } from "@/actions/teacherAction";
+import { BookSessionDialog } from "@/components/BookingSessionDialog";
+import { confirmBooking, getAvailableSlot } from "@/actions/bookingAction";
 
 const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
@@ -49,7 +51,7 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
     : [];
 
   const followersCount = await getFollowersCount(id);
-
+  const availableSlot = await getAvailableSlot();
   return (
     <main className="min-h-screen bg-sky-50 px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
@@ -71,6 +73,20 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
               onSaveBio={updateBio}
               onSaveAvatar={updateAvatar}
             />
+            {!isOwnProfile &&
+              isTeacher &&
+              teacherProfile &&
+              viewer?.role === "Student" &&
+              alreadyFollowing && (
+                <BookSessionDialog
+                  teacherId={teacherProfile.userId}
+                  teacherName={profileUser.username}
+                  price30={teacherProfile.price30}
+                  price60={teacherProfile.price60}
+                  availableSlots={availableSlot} // TODO: real server-computed availability minus bookings
+                  onConfirmBooking={confirmBooking} // TODO: confirm booking action
+                />
+              )}
           </div>
 
           <div className="space-y-6">

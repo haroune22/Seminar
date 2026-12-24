@@ -53,7 +53,8 @@ export const getFollowersCount = async (userId: string) => {
   const user = await getUserById(userId);
 
   if (!user || user.role !== "Teacher") {
-    throw new Error("this user is not a teacher");
+    console.log("this user is not a teacher");
+    return;
   }
   try {
     const followersCount = await db

@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 export async function RedirectIfLoggedIn() {
   const session = await auth();
 
-  if (session?.user) {
+  if (session?.user.id || session?.user.role) {
     redirect(`/`);
   }
 
