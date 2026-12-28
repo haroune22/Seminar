@@ -169,6 +169,7 @@ export const teacherBookingsTable = pgTable(
     studentId: uuid()
       .notNull()
       .references(() => usersTable.id, { onDelete: "cascade" }),
+    workingDay: date("workingDay").notNull(),
     startTime: timestamp("startTime", { withTimezone: true }).notNull(),
     endTime: timestamp("endTime", { withTimezone: true }).notNull(),
     price: numeric("price").notNull(),

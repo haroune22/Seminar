@@ -30,9 +30,9 @@ export const ourFileRouter = {
     })
     .onUploadComplete(async ({ metadata, file }) => {
       // This code RUNS ON YOUR SERVER after upload
-      console.log("Upload complete for userId:", metadata.userId);
+      // console.log("Upload complete for userId:", metadata.userId);
 
-      console.log("file url", file.ufsUrl);
+      // console.log("file url", file.ufsUrl);
 
       // !!! Whatever is returned here is sent to the clientside `onClientUploadComplete` callback
       return { uploadedBy: metadata.userId };
@@ -48,7 +48,7 @@ export const ourFileRouter = {
       return { userId: user.id };
     })
     .onUploadComplete(async ({ file }) => {
-      console.log("Video uploaded", file.ufsUrl);
+      // console.log("Video uploaded", file.ufsUrl);
       return { uploadedUrl: file.ufsUrl };
     }),
   resumeUploader: f({
@@ -61,7 +61,7 @@ export const ourFileRouter = {
       return { userId: user.id };
     })
     .onUploadComplete(async ({ file }) => {
-      console.log("Resume uploaded", file.ufsUrl);
+      // console.log("Resume uploaded", file.ufsUrl);
       return { uploadedUrl: file.ufsUrl };
     }),
 } satisfies FileRouter;

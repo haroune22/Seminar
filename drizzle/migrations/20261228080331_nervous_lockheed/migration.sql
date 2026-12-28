@@ -1,0 +1,1 @@
+ALTER TABLE "teacherBookings" ADD COLUMN "workingDay" date NOT NULL;

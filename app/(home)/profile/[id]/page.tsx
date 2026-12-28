@@ -19,6 +19,7 @@ import {
 } from "@/actions/teacherAction";
 import { BookSessionDialog } from "@/components/BookingSessionDialog";
 import { confirmBooking, getAvailableSlot } from "@/actions/bookingAction";
+import { Button } from "@/components/ui/button";
 
 const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
@@ -51,7 +52,11 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
     : [];
 
   const followersCount = await getFollowersCount(id);
-  const availableSlot = await getAvailableSlot();
+  const availableSlot = await getAvailableSlot(
+    "monday",
+    teacherProfile?.id || profileUser.id,
+  );
+
   return (
     <main className="min-h-screen bg-sky-50 px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
@@ -68,7 +73,9 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
                     teacherId={profileUser.id}
                     initiallyFollowing={alreadyFollowing}
                   />
-                ) : undefined
+                ) : (
+                  <Button>not follow</Button>
+                )
               }
               onSaveBio={updateBio}
               onSaveAvatar={updateAvatar}

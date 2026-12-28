@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d2471aed-f396-468a-8956-252c5749dd49",
+  "prevIds": [
+    "6bb551ce-eb02-43f3-b662-a41099a3d93a"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "teacherBookings",
+        "workingDay"
+      ],
+      "writes": [
+        "s|col|public.teacherBookings.workingDay",
+        "n|col|public.teacherBookings.workingDay",
+        "e|col|public.teacherBookings.workingDay"
+      ],
+      "reads": [
+        "n|tbl|public.teacherBookings",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teacherBookings",
+        "name": "workingDay",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
