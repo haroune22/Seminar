@@ -90,8 +90,8 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
                   teacherName={profileUser.username}
                   price30={teacherProfile.price30}
                   price60={teacherProfile.price60}
-                  availableSlots={availableSlot} // TODO: real server-computed availability minus bookings
-                  onConfirmBooking={confirmBooking} // TODO: confirm booking action
+                  availableSlots={availableSlot} 
+                  onConfirmBooking={confirmBooking} 
                 />
               )}
           </div>

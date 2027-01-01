@@ -73,13 +73,10 @@ export const getAvailableSlot = async (
         const overlaps = bookingStart < rangeEnd && bookingEnd > rangeStart;
 
         if (!overlaps) {
-          // This booking has nothing to do with this range, keep it as-is.
           nextFreeRanges.push(range);
           continue;
         }
 
-        // "Before" leftover: only exists if the booking starts strictly
-        // after this range's start.
         if (bookingStart > rangeStart) {
           nextFreeRanges.push({
             startTime: range.startTime,
@@ -87,20 +84,13 @@ export const getAvailableSlot = async (
           });
         }
 
-        // "After" leftover: only exists if the booking ends strictly
-        // before this range's end.
         if (bookingEnd < rangeEnd) {
           nextFreeRanges.push({
             startTime: booking.endTime,
             endTime: range.endTime,
           });
         }
-
-        // If neither condition was true, the booking fully covers this
-        // range — nothing survives, and we push nothing for it.
       }
-
-      // This booking's result becomes the input for the next booking.
       freeRanges = nextFreeRanges;
     }
 

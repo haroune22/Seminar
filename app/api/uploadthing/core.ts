@@ -28,8 +28,8 @@ export const ourFileRouter = {
       // Whatever is returned here is accessible in onUploadComplete as `metadata`
       return { userId: user.id };
     })
-    .onUploadComplete(async ({ metadata, file }) => {
-      // This code RUNS ON YOUR SERVER after upload
+    .onUploadComplete(async ({ metadata }) => {
+      // This code RUNS ON YOUR SERVER after upload (you can add file next to metadata).
       // console.log("Upload complete for userId:", metadata.userId);
 
       // console.log("file url", file.ufsUrl);

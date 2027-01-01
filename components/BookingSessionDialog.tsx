@@ -12,9 +12,8 @@ import {
 } from "@/components/ui/dialog";
 
 type AvailableSlot = {
-  date: string;
-  startTime: string;
-  endTime: string;
+  startTime: Date;
+  endTime: Date;
 };
 
 type BookSessionDialogProps = {
@@ -98,9 +97,9 @@ export function BookSessionDialog({
                     //   : "border-zinc-200 hover:bg-zinc-50"
                   `}
                 >
-                  <span className="font-medium text-black">{slot.date}</span>
+                  <span className="font-medium text-black">date</span>
                   <span className="ml-2 text-zinc-500">
-                    {slot.startTime}–{slot.endTime}
+                    {slot.startTime.getTime()}–{slot.endTime.getTime()}
                   </span>
                 </button>
               ))
