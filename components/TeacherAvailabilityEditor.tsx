@@ -40,6 +40,7 @@ type TeacherAvailabilityEditorProps = {
     teacherId: string,
     slot: { startTime: Date; endTime: Date },
     duration: 30 | 60,
+    dayLabel: string,
   ) => void | Promise<void>;
 };
 

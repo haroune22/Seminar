@@ -30,6 +30,7 @@ type BookSessionDialogProps = {
     teacherId: string,
     slot: BookableSlot,
     duration: 30 | 60,
+    dayLabel: string,
   ) => void | Promise<void>;
 };
 
@@ -62,7 +63,7 @@ export function BookSessionDialog({
   const handleConfirm = async () => {
     if (!selectedSlot) return;
     setIsConfirming(true);
-    await onConfirmBooking?.(teacherId, selectedSlot, duration);
+    await onConfirmBooking?.(teacherId, selectedSlot, duration, dayLabel);
     setIsConfirming(false);
     onOpenChange(false);
   };
