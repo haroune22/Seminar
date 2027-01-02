@@ -17,9 +17,8 @@ import {
   getTeacherAvailability,
   saveAvailabilityDay,
 } from "@/actions/teacherAction";
-import { BookSessionDialog } from "@/components/BookingSessionDialog";
-import { confirmBooking, getAvailableSlot } from "@/actions/bookingAction";
 import { Button } from "@/components/ui/button";
+import { confirmBooking, getAvailableSlot } from "@/actions/bookingAction";
 
 const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
@@ -52,10 +51,6 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
     : [];
 
   const followersCount = await getFollowersCount(id);
-  const availableSlot = await getAvailableSlot(
-    "monday",
-    teacherProfile?.id || profileUser.id,
-  );
 
   return (
     <main className="min-h-screen bg-sky-50 px-4 py-10 sm:px-6 lg:px-8">
@@ -80,20 +75,6 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
               onSaveBio={updateBio}
               onSaveAvatar={updateAvatar}
             />
-            {!isOwnProfile &&
-              isTeacher &&
-              teacherProfile &&
-              viewer?.role === "Student" &&
-              alreadyFollowing && (
-                <BookSessionDialog
-                  teacherId={teacherProfile.userId}
-                  teacherName={profileUser.username}
-                  price30={teacherProfile.price30}
-                  price60={teacherProfile.price60}
-                  availableSlots={availableSlot} 
-                  onConfirmBooking={confirmBooking} 
-                />
-              )}
           </div>
 
           <div className="space-y-6">
@@ -107,7 +88,13 @@ const ProfilePage = async ({ params }: { params: Promise<{ id: string }> }) => {
                   onSaveExperience={updateExperience}
                 />
                 <TeacherAvailabilityEditor
-                  teacherId={teacherProfile.id}
+                  price30={teacherProfile.price30}
+                  price60={teacherProfile.price60}
+                  canBook={alreadyFollowing && viewer?.role === "Student"}
+                  onFetchSlots={getAvailableSlot}
+                  teacherName={(isTeacher && profileUser.username) || ""}
+                  onConfirmBooking={confirmBooking}
+                  teacherId={teacherProfile.id || profileUser.id}
                   existingAvailability={availability}
                   isOwnProfile={isOwnProfile}
                   onSaveDay={saveAvailabilityDay}

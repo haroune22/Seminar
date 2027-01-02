@@ -4,6 +4,7 @@ import { getWeeks } from "@/lib/weeks";
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { BookableSlot, BookSessionDialog } from "./BookingSessionDialog";
 
 export type DayAvailability = {
   isAvailable: boolean;
@@ -19,24 +20,50 @@ export type ExistingAvailability = {
 
 type TeacherAvailabilityEditorProps = {
   teacherId: string;
+  teacherName: string;
+  price30: string;
+  price60: string;
   existingAvailability: ExistingAvailability[];
   isOwnProfile: boolean;
+  canBook: boolean;
   onSaveDay?: (
     teacherId: string,
     date: Date,
     data: DayAvailability,
     timeZone: string,
   ) => void | Promise<void>;
+  onFetchSlots: (
+    workingDay: string,
+    teacherId: string,
+  ) => Promise<{ startTime: Date; endTime: Date }[]>;
+  onConfirmBooking?: (
+    teacherId: string,
+    slot: { startTime: Date; endTime: Date },
+    duration: 30 | 60,
+  ) => void | Promise<void>;
 };
+
 const TeacherAvailabilityEditor = ({
   teacherId,
+  teacherName,
+  price30,
+  price60,
   existingAvailability,
   isOwnProfile,
+  canBook,
   onSaveDay,
+  onFetchSlots,
+  onConfirmBooking,
 }: TeacherAvailabilityEditorProps) => {
   const weeks = getWeeks(WEEK_COUNT);
   const [isEditing, setIsEditing] = useState(false);
   const [weekIndex, setWeekIndex] = useState(0);
+  const [selectedSlot, setSelectedSlot] = useState<BookableSlot | null>(null);
+  const [bookingDayKey, setBookingDayKey] = useState<string | null>(null);
+  const [daySlots, setDaySlots] = useState<
+    { startTime: Date; endTime: Date }[]
+  >([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
 
   const [draft, setDraft] = useState<{ [key: string]: DayAvailability }>(() => {
     const initial: { [key: string]: DayAvailability } = {};
@@ -52,6 +79,7 @@ const TeacherAvailabilityEditor = ({
 
   const toIso = (date: Date) => date.toISOString().slice(0, 10);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
   const updateDay = (date: Date, patch: Partial<DayAvailability>) => {
     const key = toIso(date);
     setDraft((prev) => ({
@@ -64,6 +92,7 @@ const TeacherAvailabilityEditor = ({
       },
     }));
   };
+
   const handleSave = async () => {
     for (const day of weeks[weekIndex]) {
       const key = toIso(day.date);
@@ -74,8 +103,16 @@ const TeacherAvailabilityEditor = ({
     }
     setIsEditing(false);
   };
-  // console.log(weekIndex);
-  // console.log(weeks);
+
+  const handleBookClick = async (key: string) => {
+    setBookingDayKey(key);
+    setSelectedSlot(null);
+    setLoadingSlots(true);
+    const slots = await onFetchSlots(key, teacherId);
+    setDaySlots(slots);
+    setLoadingSlots(false);
+  };
+
   return (
     <section className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
@@ -92,7 +129,7 @@ const TeacherAvailabilityEditor = ({
           </button>
         )}
       </div>
-      {/* Week switcher */}
+
       <div className="mb-4 flex gap-2">
         {Array.from({ length: WEEK_COUNT }).map((_, i) => (
           <button
@@ -160,9 +197,21 @@ const TeacherAvailabilityEditor = ({
                     />
                   </div>
                 ) : (
-                  <span className="text-sm text-zinc-600">
-                    {entry.startTime} – {entry.endTime}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm text-zinc-600">
+                      {entry.startTime} – {entry.endTime}
+                    </span>
+                    {!isOwnProfile && canBook && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => handleBookClick(key)}
+                        className="bg-black text-white hover:bg-zinc-800"
+                      >
+                        Book
+                      </Button>
+                    )}
+                  </div>
                 )
               ) : (
                 <span className="text-sm text-zinc-400">Not available</span>
@@ -187,6 +236,21 @@ const TeacherAvailabilityEditor = ({
           </Button>
         </div>
       )}
+
+      <BookSessionDialog
+        open={bookingDayKey !== null}
+        onOpenChange={(open) => !open && setBookingDayKey(null)}
+        teacherId={teacherId}
+        teacherName={teacherName}
+        price30={price30}
+        price60={price60}
+        dayLabel={bookingDayKey ?? ""}
+        freeRanges={daySlots}
+        loading={loadingSlots}
+        selectedSlot={selectedSlot}
+        onSelectSlot={setSelectedSlot}
+        onConfirmBooking={onConfirmBooking}
+      />
     </section>
   );
 };

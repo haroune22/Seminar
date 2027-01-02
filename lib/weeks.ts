@@ -27,3 +27,27 @@ export function getWeeks(count: number): WeekDay[][] {
   }
   return weeks;
 }
+
+export function splitIntoBookableSlots(
+  freeRanges: { startTime: Date; endTime: Date }[],
+  durationMinutes: 30 | 60,
+): { startTime: Date; endTime: Date }[] {
+  const slots: { startTime: Date; endTime: Date }[] = [];
+  const durationMs = durationMinutes * 60 * 1000;
+
+  for (const range of freeRanges) {
+    let cursor = range.startTime.getTime();
+    const rangeEndMs = range.endTime.getTime();
+
+    while (cursor + durationMs <= rangeEndMs) {
+      const slotStart = new Date(cursor);
+      const slotEnd = new Date(cursor + durationMs);
+
+      slots.push({ startTime: slotStart, endTime: slotEnd });
+
+      cursor += durationMs;
+    }
+  }
+
+  return slots;
+}
